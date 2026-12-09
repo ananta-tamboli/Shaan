@@ -19,7 +19,7 @@ function compute(isoDate: string): CountdownValues {
   const now = Date.now()
   const diff = target - now
 
-  if (diff <= 0) {
+  if (Number.isNaN(target) || diff <= 0) {
     return { days: '00', hours: '00', minutes: '00', seconds: '00', isOver: true }
   }
 
@@ -31,10 +31,21 @@ function compute(isoDate: string): CountdownValues {
   return { days: pad(days), hours: pad(hours), minutes: pad(minutes), seconds: pad(seconds), isOver: false }
 }
 
+const INITIAL_VALUES: CountdownValues = {
+  days: '--',
+  hours: '--',
+  minutes: '--',
+  seconds: '--',
+  isOver: false,
+}
+
 export function useCountdown(isoDate: string): CountdownValues {
-  const [values, setValues] = useState<CountdownValues>(() => compute(isoDate))
+  // Use deterministic initial state so static export / SSR matches initial client render,
+  // then compute immediately on mount to avoid stale build-time countdowns or hydration mismatches.
+  const [values, setValues] = useState<CountdownValues>(INITIAL_VALUES)
 
   useEffect(() => {
+    setValues(compute(isoDate))
     const interval = setInterval(() => {
       setValues(compute(isoDate))
     }, 1000)
