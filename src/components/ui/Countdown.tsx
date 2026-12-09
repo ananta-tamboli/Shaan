@@ -32,7 +32,6 @@ export default function Countdown({ isoDate }: CountdownProps) {
           className="theme-countdown-card rounded-xl p-3 sm:p-4 border flex flex-col items-center"
         >
           <span
-            suppressHydrationWarning
             className={`font-display text-2xl sm:text-4xl md:text-5xl font-bold ${className}`}
           >
             {value}
